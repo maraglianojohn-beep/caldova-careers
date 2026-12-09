@@ -27,6 +27,28 @@ test.describe('Open roles listing', () => {
         await expect(page.getByTestId('apply-form')).toBeVisible();
     });
 
+    test('filters roles by department and location and resets', async ({ page }) => {
+        await page.goto('/');
+
+        await page.getByTestId('department-filter').selectOption('Technology');
+        await expect(page.locator('[data-testid="role-card"]:visible')).toHaveCount(2);
+
+        await page.getByTestId('location-filter').selectOption('Remote (US & Canada)');
+        await expect(page.locator('[data-testid="role-card"]:visible')).toHaveCount(2);
+        await expect(page.getByTestId('role-card').filter({
+            has: page.getByRole('heading', { name: 'Senior Frontend Engineer', exact: true }),
+        })).toBeVisible();
+
+        await page.getByTestId('department-filter').selectOption('Security');
+        await expect(page.getByTestId('empty-state')).toBeVisible();
+        await expect(page.getByTestId('empty-state-text')).toContainText('No roles match');
+
+        await page.getByTestId('role-filter-reset').click();
+        await expect(page.locator('[data-testid="role-card"]:visible')).toHaveCount(expectedRoleCount);
+        await expect(page.getByTestId('department-filter')).toHaveValue('');
+        await expect(page.getByTestId('location-filter')).toHaveValue('');
+    });
+
     for (const { title, location } of [
         { title: 'Senior Frontend Engineer', location: 'Remote (US & Canada)' },
         { title: 'Financial Analyst', location: 'Woodinville, WA, USA' },

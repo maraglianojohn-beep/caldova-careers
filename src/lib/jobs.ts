@@ -7,6 +7,45 @@
  */
 import type { Job } from '../types/job';
 
+/** Return jobs in a department. */
+export function filterByDepartment(jobs: Job[], department: string): Job[] {
+    if (!department) {
+        return [...jobs];
+    }
+    return jobs.filter((job) => job.department === department);
+}
+
+/** Return jobs at a location. */
+export function filterByLocation(jobs: Job[], location: string): Job[] {
+    if (!location) {
+        return [...jobs];
+    }
+    return jobs.filter((job) => job.location === location);
+}
+
+/** Return jobs matching both selected filters. Empty values mean no filter. */
+export function filterJobs(jobs: Job[], department = '', location = ''): Job[] {
+    return jobs.filter(
+        (job) =>
+            (!department || job.department === department) &&
+            (!location || job.location === location),
+    );
+}
+
+/** Return sorted unique departments for filter options. */
+export function getDepartments(jobs: Job[]): string[] {
+    return [...new Set(jobs.map((job) => job.department))].sort((a, b) =>
+        a.localeCompare(b),
+    );
+}
+
+/** Return sorted unique locations for filter options. */
+export function getLocations(jobs: Job[]): string[] {
+    return [...new Set(jobs.map((job) => job.location))].sort((a, b) =>
+        a.localeCompare(b),
+    );
+}
+
 /** Return jobs sorted by posted date, newest first (does not mutate input). */
 export function sortByNewest(jobs: Job[]): Job[] {
     return [...jobs].sort(

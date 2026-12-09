@@ -1,19 +1,73 @@
 import { describe, it, expect } from 'vitest';
-import { sortByNewest, formatPostedDate } from './jobs';
+import {
+    filterByDepartment,
+    filterByLocation,
+    filterJobs,
+    formatPostedDate,
+    getDepartments,
+    getLocations,
+    sortByNewest,
+} from './jobs';
 import type { Job } from '../types/job';
 
-function makeJob(slug: string, postedDate: string): Job {
+function makeJob(
+    slug: string,
+    postedDate: string,
+    department = 'Technology',
+    location = 'Remote',
+): Job {
     return {
         slug,
         title: `Role ${slug}`,
-        department: 'Technology',
-        location: 'Remote',
+        department,
+        location,
         type: 'Full-time',
         remote: true,
         postedDate,
         summary: 'A role.',
     };
 }
+
+describe('role filters', () => {
+    const jobs = [
+        makeJob('a', '2027-01-01', 'Technology', 'Remote'),
+        makeJob('b', '2027-03-15', 'Finance', 'Woodinville, WA, USA'),
+        makeJob('c', '2027-02-10', 'Technology', 'Woodinville, WA, USA'),
+    ];
+
+    it('filters jobs by department', () => {
+        expect(filterByDepartment(jobs, 'Technology').map((job) => job.slug)).toEqual([
+            'a',
+            'c',
+        ]);
+    });
+
+    it('filters jobs by location', () => {
+        expect(filterByLocation(jobs, 'Woodinville, WA, USA').map((job) => job.slug)).toEqual([
+            'b',
+            'c',
+        ]);
+    });
+
+    it('combines department and location filters', () => {
+        expect(
+            filterJobs(jobs, 'Technology', 'Woodinville, WA, USA').map((job) => job.slug),
+        ).toEqual(['c']);
+    });
+
+    it('returns all jobs when filters are reset', () => {
+        expect(filterJobs(jobs, '', '')).toEqual(jobs);
+    });
+
+    it('returns an empty result when no jobs match', () => {
+        expect(filterJobs(jobs, 'Security', 'Remote')).toEqual([]);
+    });
+
+    it('returns sorted unique filter options', () => {
+        expect(getDepartments(jobs)).toEqual(['Finance', 'Technology']);
+        expect(getLocations(jobs)).toEqual(['Remote', 'Woodinville, WA, USA']);
+    });
+});
 
 describe('sortByNewest', () => {
     it('orders jobs by posted date, newest first', () => {
